@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="WindowFlight: a Windows-first, approval-gated window and voice assistant demo with a local Mock mode and opt-in localhost live mode.">
+  <title>WindowFlight — Window-aware assistant demo</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-window" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+      <path d="M3 9h18"/>
+      <path d="M6.6 6.5h.01M9.4 6.5h.01"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M11 3l1.6 4.6L17 9.2l-4.4 1.6L11 15.4l-1.6-4.6L5 9.2l4.4-1.6L11 3z"/>
+      <path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/>
+    </symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24">
+      <path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0V8zM12 16v5"/>
+    </symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24">
+      <rect x="6.5" y="6.5" width="11" height="11" rx="2"/>
+    </symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24">
+      <rect x="9" y="3" width="6" height="11" rx="3"/>
+      <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/>
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24">
+      <path d="M4 11.5L20 4l-7.5 16-2.2-6.3L4 11.5z"/>
+      <path d="M10.3 13.7L20 4"/>
+    </symbol>
+    <symbol id="i-interrupt" viewBox="0 0 24 24">
+      <rect x="7" y="7" width="10" height="10" rx="2"/>
+      <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M4 15v3.5A1.5 1.5 0 0 0 5.5 20H9"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5l4.5 4.5L19 7.5"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3l7 3v5.5c0 4.5-2.8 8-7 9.5-4.2-1.5-7-5-7-9.5V6l7-3z"/>
+      <path d="M8.8 12.2l2.2 2.2 4.3-4.5"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M12 4l9 16H3L12 4z"/>
+      <path d="M12 10v4M12 17h.01"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 11v5M12 8h.01"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 11a8 8 0 1 0-2.3 6.3"/>
+      <path d="M20 5v6h-6"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10" width="14" height="10" rx="2"/>
+      <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+    </symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24">
+      <path d="M4 10v4h4l5 4V6l-5 4H4z"/>
+      <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="3.5"/>
+      <path d="M5 20a7 7 0 0 1 14 0"/>
+    </symbol>
+  </svg>
+
+  <div class="mesh" aria-hidden="true"><span></span></div>
+
+  <div class="app" id="app" data-mode="mock" data-live-status="offline">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="4" y="5" width="24" height="22" rx="5" stroke="currentColor" stroke-width="2.1"/>
+            <path d="M4 12h24" stroke="currentColor" stroke-width="2.1"/>
+            <path d="M10 19h2l1.8-3.5 2.6 6 2-4 1.4 1.5H22" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="brand__copy">
+          <p class="brand__eyebrow">Windows-first demo</p>
+          <h1 class="brand__name">WindowFlight</h1>
+        </div>
+      </div>
+
+      <div class="topbar__controls">
+        <div class="mode-switch" role="group" aria-label="Session mode">
+          <button class="mode-btn" id="mode-mock" type="button" aria-pressed="true" title="Local mock mode (no network)">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spark"></use></svg>
+            <span>Mock</span>
+          </button>
+          <button class="mode-btn" id="mode-live" type="button" aria-pressed="false" title="Opt in to localhost live mode">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plug"></use></svg>
+            <span>Live</span>
+            <span class="mode-btn__hint">localhost</span>
+          </button>
+        </div>
+
+        <div class="status-pill" id="status-pill" data-tone="mock" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Mock · local only</span>
+        </div>
+
+        <button class="btn btn--danger" id="stop-all" type="button" title="Stop capture and playback, invalidate the live session, and return to Mock">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-stop"></use></svg>
+          <span>Stop everything</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="notice" id="notice" role="status" aria-live="polite" hidden>
+      <span class="notice__icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><use id="notice-icon" href="#i-info"></use></svg>
+      </span>
+      <span class="notice__text" id="notice-text"></span>
+      <button class="btn btn--subtle btn--small notice__action" id="notice-action" type="button" hidden></button>
+      <button class="notice__dismiss" id="notice-dismiss" type="button" aria-label="Dismiss notice" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+
+    <main class="workspace">
+      <section class="panel chat-panel" aria-labelledby="chat-title">
+        <header class="chat-header">
+          <div class="chat-header__copy">
+            <div class="title-row">
+              <h2 class="panel-title" id="chat-title">Conversation</h2>
+              <span class="badge" id="mode-badge" data-tone="mock">Mock</span>
+            </div>
+            <p class="muted" id="chat-subtitle">Local scripted assistant. Nothing is sent over the network.</p>
+          </div>
+          <div class="playback-tools">
+            <div class="playback-state" id="playback-state">
+              <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span id="playback-label">Playback idle</span>
+            </div>
+            <button class="btn btn--subtle btn--small" id="interrupt-btn" type="button" title="Clear playback immediately">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-interrupt"></use></svg>
+              <span>Interrupt</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="transcript-scroll" id="transcript-scroll" tabindex="0" aria-label="Scrollable conversation">
+          <ol class="transcript" id="transcript" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation transcript"></ol>
+        </div>
+
+        <form class="composer" id="composer" novalidate>
+          <div class="suggestions" id="suggestions" aria-label="Mock prompt presets">
+            <span class="suggestions__label" aria-hidden="true">Try</span>
+            <button class="chip" type="button" data-prompt="increment">increment</button>
+            <button class="chip" type="button" data-prompt="increment by 5">increment by 5</button>
+            <button class="chip" type="button" data-prompt="What can you do?">What can you do?</button>
+          </div>
+          <div class="composer__box">
+            <label class="sr-only" for="composer-input">Message</label>
+            <textarea id="composer-input" name="message" rows="1" maxlength="2000" placeholder="Type a message or try increment…" aria-describedby="composer-hint composer-error" autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea>
+            <button class="btn btn--primary send-btn" id="send-btn" type="submit" aria-label="Send message">
+              <span>Send</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"></use></svg>
+            </button>
+          </div>
+          <div class="composer__footer">
+            <p class="hint" id="composer-hint">Enter to send · Shift+Enter for a new line</p>
+            <label class="switch" id="mock-audio-wrap" for="mock-audio" title="Play a short synthesized 24 kHz tone with Mock replies">
+              <input type="checkbox" id="mock-audio" checked>
+              <span class="switch__track" aria-hidden="true"></span>
+              <span class="switch__label">
+                <svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sound"></use></svg>
+                Mock chime
+              </span>
+            </label>
+          </div>
+          <p class="field-error" id="composer-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <aside class="rail" aria-label="Session controls">
+        <section class="panel state-panel" id="state-panel" aria-labelledby="state-title">
+          <div class="state-head">
+            <div class="state-head__main">
+              <h2 class="eyebrow" id="state-title">Session state</h2>
+              <div class="state-number" id="state-count" aria-live="polite" aria-atomic="true">0</div>
+              <div class="state-label" id="state-label">Counter</div>
+            </div>
+            <span class="state-chip">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"></use></svg>
+              <span>Approval gated</span>
+            </span>
+          </div>
+
+          <div class="state-divider" role="presentation"></div>
+
+          <div class="subhead-row">
+            <h3 class="subhead" id="proposals-title">Action proposals</h3>
+            <span class="count-pill" id="proposal-count" hidden>0</span>
+          </div>
+          <p class="proposals-empty" id="proposals-empty">No actions waiting. Proposals pause here until you approve them.</p>
+          <ul class="proposals-list" id="proposals-list" aria-labelledby="proposals-title" hidden></ul>
+
+          <div class="approval-history" id="approval-history" hidden>
+            <div class="subhead-row">
+              <h4 class="subhead" id="history-title">Recently approved</h4>
+            </div>
+            <ul class="history-list" id="history-list" aria-labelledby="history-title"></ul>
+          </div>
+        </section>
+
+        <section class="panel capture-panel" aria-labelledby="capture-title">
+          <div class="capture-head">
+            <h2 class="panel-title" id="capture-title">Capture</h2>
+            <p class="muted">Nothing is captured until you press Start. Stop ends every source.</p>
+          </div>
+
+          <div class="source" aria-labelledby="mic-title">
+            <div class="source__top">
+              <div class="source__identity">
+                <span class="source__icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><use href="#i-mic"></use></svg>
+                </span>
+                <div class="source__titles">
+                  <h3 class="source__name" id="mic-title">Microphone</h3>
+                  <span class="badge source__badge" id="mic-badge" data-tone="off">Off</span>
+                </div>
+              </div>
+              <button class="btn btn--subtle btn--small source__btn" id="mic-btn" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mic"></use></svg>
+                <span id="mic-btn-label">Start mic</span>
+              </button>
+            </div>
+            <div class="source__body">
+              <div class="meter-row">
+                <div class="meter" id="mic-meter" role="img" aria-label="Microphone input level">
+                  <span class="meter__fill" id="mic-meter-fill"></span>
+                </div>
+                <span class="meter__label" aria-hidden="true">Input level</span>
+              </div>
+              <p class="source__stats" id="mic-stats">PCM16 · 16 kHz mono · 256 ms chunks</p>
+              <p class="source__hint" id="mic-hint">Mock mode keeps microphone chunks in this page.</p>
+              <p class="inline-error" id="mic-error" role="alert" hidden></p>
+            </div>
+          </div>
+
+          <div class="source" aria-labelledby="share-title">
+            <div class="source__top">
+              <div class="source__identity">
+                <span class="source__icon source__icon--window" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><use href="#i-window"></use></svg>
+                </span>
+                <div class="source__titles">
+                  <h3 class="source__name" id="share-title">Window share</h3>
+                  <span class="badge source__badge" id="share-badge" data-tone="off">Off</span>
+                </div>
+              </div>
+              <button class="btn btn--subtle btn--small source__btn" id="share-btn" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-window"></use></svg>
+                <span id="share-btn-label">Start window share</span>
+              </button>
+            </div>
+            <div class="share-body">
+              <div class="share-preview" id="share-preview" data-state="empty" aria-hidden="true">
+                <img id="share-img" alt="" hidden>
+                <span class="share-placeholder" id="share-placeholder">
+                  <svg class="icon" viewBox="0 0 24 24"><use href="#i-window"></use></svg>
+                  <span id="share-placeholder-text">No window shared</span>
+                </span>
+                <span class="share-live-chip" id="share-live-chip" data-tone="local" hidden>PREVIEW</span>
+              </div>
+              <div class="share-copy">
+                <p class="source__stats" id="share-stats">JPEG · max 1 fps · up to 1024 px</p>
+                <p class="source__hint" id="share-hint">Single windows only. Monitors, browser tabs, and undetectable sources are rejected.</p>
+              </div>
+            </div>
+            <p class="inline-error" id="share-error" role="alert" hidden></p>
+          </div>
+        </section>
+
+        <section class="panel guard-panel" aria-labelledby="guard-title">
+          <h2 class="panel-title" id="guard-title">Built-in guardrails</h2>
+          <ul class="guard-list">
+            <li>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg>
+              <span>No capture or action on page load</span>
+            </li>
+            <li>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg>
+              <span>Single-window share, re-validated after the picker</span>
+            </li>
+            <li>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg>
+              <span>JPEG frames at most 1 fps; proposals never auto-run</span>
+            </li>
+            <li>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg>
+              <span>Stop closes tracks, playback, and the live session</span>
+            </li>
+          </ul>
+          <p class="guard-foot">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"></use></svg>
+            <span>Mock stays local · Live talks only to this localhost origin</span>
+          </p>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="live-dialog" aria-labelledby="live-dialog-title" aria-describedby="live-dialog-desc">
+    <div class="dialog__head">
+      <span class="dialog__icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><use href="#i-plug"></use></svg>
+      </span>
+      <div>
+        <p class="eyebrow dialog__eyebrow">Explicit opt-in</p>
+        <h2 class="dialog__title" id="live-dialog-title">Connect to your localhost backend?</h2>
+      </div>
+    </div>
+    <div class="dialog__body" id="live-dialog-desc">
+      <p>Live mode makes requests only to this localhost origin, using three endpoints:</p>
+      <ul class="endpoint-list">
+        <li><code>POST /api/session</code><span>creates a session and returns a token</span></li>
+        <li><code>POST /api/event</code><span>sends text, audio, frames, approvals, and interrupts</span></li>
+        <li><code>GET /api/events</code><span>opens the server-sent event stream</span></li>
+      </ul>
+      <p>The session token is sent in request headers, never in a URL. Nothing is uploaded until you send a message or start an active capture. Cancel to stay in Mock mode.</p>
+      <p class="dialog__fineprint">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"></use></svg>
+        <span>Mic audio is PCM16 at 16 kHz mono. Window frames are JPEG at most once per second. Stop closes resources and invalidates this page's session.</span>
+      </p>
+    </div>
+    <div class="dialog__actions">
+      <button class="btn btn--subtle" id="live-dialog-cancel" type="button" autofocus>Stay in Mock</button>
+      <button class="btn btn--primary" id="live-dialog-enable" type="button">Enable live mode</button>
+    </div>
+  </dialog>
+
+  <video id="share-video" class="share-video" muted playsinline aria-hidden="true"></video>
+
+  <noscript>
+    <div class="noscript">WindowFlight needs JavaScript. Enable it and reload this page.</div>
+  </noscript>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+﻿*.local.*
+.env*
+node_modules/
+opencode.json
+*.log
+.AGENTS*/
